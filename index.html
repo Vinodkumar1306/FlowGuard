@@ -82,7 +82,7 @@
       <label>01 / REVIEW PROCESS</label>
       <div class="flow">
         <b>Open YAML<small>Paste or select a file</small></b>
-        <b>Scan<small>Parse YAML and check six rules</small></b>
+        <b>Scan<small>Parse YAML and check seven rules</small></b>
         <b>Trace<small>Match a rule ID to its line</small></b>
         <b>Export<small>Compare and test the changes</small></b>
       </div>
@@ -118,8 +118,9 @@
         <div><b>Manual review → Verify → Edit → Rescan</b>
           <p>FG04 · Medium — Verify and pin external references.<br>
           FG05 · High — Rotate exposed secrets and remove literals.<br>
-          FG06 · High — Restrict write permissions to the jobs that need them.</p>
-          <small>Missing settings point to their parent job or trigger. A clean scan only covers these six rules.</small>
+          FG06 · High — Restrict write permissions to the jobs that need them.<br>
+          FG07 · High — Review both the target trigger and PR head checkout.</p>
+          <small>Missing settings point to their parent job or trigger. A clean scan only covers these seven rules.</small>
         </div>
       </div>
     </article>

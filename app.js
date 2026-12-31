@@ -128,24 +128,47 @@ function update(manual = false) {
           .querySelector("template")
           .content.firstElementChild.cloneNode(true);
         const q = (s) => card.querySelector(s);
-        const mark = document.createElement("button");
-        mark.className = "marker";
-        mark.textContent = issue.id;
-        mark.title = issue.severity + " · " + issue.title + " · Line " + issue.line;
-        mark.setAttribute("aria-label", mark.title);
-        card.dataset.rule = mark.dataset.rule = issue.id;
-        if (!marks.has(issue.line)) marks.set(issue.line, []);
-        marks.get(issue.line).push(mark);
+        card.dataset.rule = issue.id;
+        const linked = [];
         function trace() {
           active?.forEach(el => el.classList.remove("traced"));
-          active = [card, mark, mark.parentElement];
+          active = [card, ...linked, ...linked.map(mark => mark.parentElement)];
           active.forEach(el => el.classList.add("traced"));
         }
-        mark.onclick = () => {
-          trace();
-          card.scrollIntoView({ block: "nearest" });
-          q(".line").focus({ preventScroll: true });
-        };
+        function linkLine(line, button, caption) {
+          button.textContent = caption + " " + line + " ↗";
+          button.onclick = () => {
+            trace();
+            const start = lines.slice(0, line - 1).reduce((n, l) => n + l.length + 1, 0);
+            src.focus();
+            src.setSelectionRange(start, start + lines[line - 1].length);
+            src.scrollTop = (line - 4) * 25;
+            src.scrollIntoView({ block: "nearest" });
+          };
+          if (!marks.has(line)) marks.set(line, []);
+          const row = marks.get(line);
+          let mark = row.find(el => el.dataset.rule === issue.id);
+          if (!mark) {
+            mark = document.createElement("button");
+            mark.className = "marker";
+            mark.dataset.rule = mark.textContent = issue.id;
+            mark.title = issue.severity + " · " + issue.title + " · Line " + line;
+            mark.setAttribute("aria-label", mark.title);
+            const targets = [];
+            let index = 0;
+            mark.onclick = () => targets[index++ % targets.length]();
+            mark.addTarget = callback => targets.push(callback);
+            row.push(mark);
+          }
+          if (!linked.includes(mark)) {
+            linked.push(mark);
+            mark.addTarget(() => {
+              trace();
+              card.scrollIntoView({ block: "nearest" });
+              button.focus({ preventScroll: true });
+            });
+          }
+        }
         q("label").textContent = issue.id + " · " + issue.scope;
         const badge = document.createElement("span");
         badge.className = "severity";
@@ -153,17 +176,18 @@ function update(manual = false) {
         q("label").before(badge);
         q("h2").textContent = issue.title;
         q("p").textContent = issue.why;
-        q(".line").textContent = "Line " + issue.line + " ↗";
-        q(".line").onclick = () => {
-          trace();
-          const start = lines
-            .slice(0, issue.line - 1)
-            .reduce((n, l) => n + l.length + 1, 0);
-          src.focus();
-          src.setSelectionRange(start, start + lines[issue.line - 1].length);
-          src.scrollTop = (issue.line - 4) * 25;
-          src.scrollIntoView({ block: "nearest" });
-        };
+        const primary = q(".line");
+        if (issue.triggerLine) {
+          const links = document.createElement("div");
+          links.className = "locations";
+          const trigger = primary.cloneNode();
+          links.append(primary, trigger);
+          q("h2").after(links);
+          linkLine(issue.line, primary, "Checkout line");
+          linkLine(issue.triggerLine, trigger, "Trigger line");
+        } else {
+          linkLine(issue.line, primary, "Line");
+        }
         if (!issue.fixed) {
           q(".review").textContent = "Manual review · Show line";
           q(".review").onclick = q(".line").onclick;

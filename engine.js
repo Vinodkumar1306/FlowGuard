@@ -76,8 +76,10 @@ function scan(source) {
         name,
       );
   }
-  require("./security").securityChecks(doc, (id, severity, node, scope, title, why) => {
-    issues.push({ id, severity, line: lines.linePos(node.range[0]).line, scope, title, why });
+  require("./security").securityChecks(doc, (id, severity, node, scope, title, why, trigger) => {
+    const issue = { id, severity, line: lines.linePos(node.range[0]).line, scope, title, why };
+    if (trigger) issue.triggerLine = lines.linePos(trigger.range[0]).line;
+    issues.push(issue);
   });
   return issues;
 }

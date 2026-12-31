@@ -185,7 +185,9 @@ strong {
   padding: 17px 20px;
   margin-bottom: 12px;
 }
-[data-rule="FG01"], [data-rule="FG05"], [data-rule="FG06"] { --accent: #ff8f99; }
+[data-rule="FG01"], [data-rule="FG05"], [data-rule="FG06"], [data-rule="FG07"] { --accent: #ff8f99; }
+.card .locations { display: flex; gap: 18px; flex-wrap: wrap; margin: 12px 0; }
+.card .locations .line { color: #a7caff; text-decoration: underline; }
 [data-rule="FG02"] { --accent: #a7caff; }
 [data-rule="FG03"], [data-rule="FG04"] { --accent: #ffbf73; }
 .severity {

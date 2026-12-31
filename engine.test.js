@@ -79,3 +79,48 @@ test("review workflow writes and job contents writes", () => {
   assert.deepEqual(scan(input).map(r => r.id), ["FG06","FG06"]);
   assert.deepEqual(scan(input.replaceAll("write","read")), []);
 });
+
+function checkoutFixture(event, ref, action = "actions/checkout@v4") {
+  return [
+    "on: " + event,
+    "jobs:",
+    "  review:",
+    "    runs-on: ubuntu-latest",
+    "    timeout-minutes: 10",
+    "    steps:",
+    "      - uses: " + action,
+    "        with:",
+    "          ref: " + ref,
+  ].join("\n");
+}
+const fg07 = source => scan(source).filter(r => r.id === "FG07");
+const headRef = "${{ github.event.pull_request.head.sha }}";
+
+test("FG07 links the exact trigger and ref without proposing a rewrite", () => {
+  const source = checkoutFixture("\n  pull_request_target:\n    types: [opened]", headRef);
+  const [issue] = fg07(source);
+  assert.equal(issue.line, 11);
+  assert.equal(issue.triggerLine, 2);
+  assert.equal(issue.severity, "High");
+  assert.equal(issue.scope, "review");
+  assert.equal(issue.fixed, undefined);
+});
+test("FG07 handles scalar, mixed and list triggers with explicit head references", () => {
+  for (const event of ["pull_request_target", "[push, pull_request_target]", "{pull_request_target: null}"])
+    for (const ref of [headRef, "${{github.head_ref}}", "${{ github.event.pull_request.head.ref }}", "refs/pull/123/head"])
+      assert.equal(fg07(checkoutFixture(event, ref, "actions/checkout@" + "a".repeat(40))).length, 1);
+});
+test("FG07 skips base code, unrelated actions, and other events", () => {
+  for (const event of ["pull_request", "push", "[push, pull_request]"])
+    assert.deepEqual(fg07(checkoutFixture(event, headRef)), []);
+  for (const ref of ["main", "${{ github.event.pull_request.base.sha }}", "github.head_ref", "refs/pull/123/merge"])
+    assert.deepEqual(fg07(checkoutFixture("pull_request_target", ref)), []);
+  assert.deepEqual(fg07(checkoutFixture("pull_request_target", headRef, "org/other@v1")), []);
+  assert.deepEqual(fg07(example.replace("pull_request", "pull_request_target")), []);
+});
+test("FG07 reports each checkout once across jobs sharing a trigger", () => {
+  const source = checkoutFixture("pull_request_target", headRef);
+  const second = source.slice(source.indexOf("  review:")).replace("review:", "other:");
+  assert.deepEqual(fg07(source + "\n" + second).map(r => [r.scope, r.triggerLine, r.line]),
+    [["review", 1, 9], ["other", 1, 16]]);
+});
