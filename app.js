@@ -3,6 +3,46 @@ const src = $("src"),
   historyStack = [];
 let timer,
   version = 0;
+function showGuide(open) {
+  $("workspace").hidden = open;
+  $("guide").hidden = !open;
+  $("infoTab").setAttribute("aria-pressed", String(open));
+  $("reviewTab").setAttribute("aria-pressed", String(!open));
+  window.scrollTo(0, 0);
+  if (!open) syncLines();
+}
+$("infoTab").onclick = () => showGuide(true);
+$("reviewTab").onclick = $("backReview").onclick = () => showGuide(false);
+$("securityDemo").onclick = () => {
+  showGuide(false);
+  load(`name: Security review
+on: push
+permissions:
+  contents: write
+env:
+  API_KEY: synthetic-demo-value
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+`, "security-demo.yml");
+};
+function summarize(issues) {
+  $("summary").textContent = issues.length + " finding" + (issues.length === 1 ? "" : "s");
+  $("bars").replaceChildren();
+  for (const level of ["High", "Medium", "Low"]) {
+    const count = issues.filter(issue => issue.severity === level).length;
+    const row = document.createElement("div");
+    const bar = document.createElement("progress");
+    bar.max = issues.length || 1;
+    bar.value = count;
+    bar.setAttribute("aria-label", level);
+    row.append(level, bar, String(count));
+    $("bars").append(row);
+  }
+}
 function load(value, name) {
   if (src.value) historyStack.push([src.value, $("name").textContent]);
   src.value = value;
@@ -65,6 +105,8 @@ function update(manual = false) {
   $("results").replaceChildren();
   $("total").textContent = "…";
   $("status").textContent = "Checking…";
+  $("summary").textContent = "Checking…";
+  $("bars").replaceChildren();
   $("scan").disabled = true;
   $("scan").textContent = "Scanning…";
   clearTimeout(timer);
@@ -75,6 +117,7 @@ function update(manual = false) {
       $("save").disabled = false;
       $("total").textContent = issues.length;
       $("status").textContent = "Scan complete";
+      summarize(issues);
       if (!issues.length)
         $("results").innerHTML =
           '<article class="card"><label>✓ CHECKS PASSED</label><h2>No findings</h2><p>Review the resulting YAML and run your tests before merging.</p></article>';
@@ -158,6 +201,7 @@ function update(manual = false) {
       if (id === version) {
         $("total").textContent = "–";
         $("status").textContent = "Scan unavailable";
+        $("summary").textContent = "Scan unavailable";
         $("results").textContent = e.message;
       }
     } finally {

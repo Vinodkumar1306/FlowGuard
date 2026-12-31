@@ -17,11 +17,15 @@
       >
         <path d="M17 3 31 8V18Q31 28 17 35Q3 28 3 18V8Z" />
         <path d="m10 18 5 5 9-11" /></svg
-      >FlowGuard <small> / &nbsp; Actions reviewer</small
-      ><span class="pill">● &nbsp; Local session</span>
+      >FlowGuard
+      <div class="views">
+        <button id="reviewTab" aria-controls="workspace" aria-pressed="true">Review</button>
+        <button id="infoTab" aria-controls="guide" aria-pressed="false">Info</button>
+      </div>
+      <span class="pill">● &nbsp; Local session</span>
     </nav>
   </header>
-  <main>
+  <main id="workspace">
     <section>
       <div>
         <label>GITHUB ACTIONS</label>
@@ -64,6 +68,61 @@
       Processed on this computer. Workflows are never executed. &nbsp; · &nbsp;
       Review scope, cancellation and timing before merging.
     </p>
+  </main>
+  <main id="guide" hidden>
+    <section>
+      <div>
+        <label>FLOWGUARD GUIDE</label>
+        <h1>How FlowGuard works</h1>
+        <p>Review GitHub Actions before merging. See which lines deserve attention, decide what to change and export a separate copy. FlowGuard never runs the workflow.</p>
+      </div>
+      <button id="securityDemo" class="primary">Try security example →</button>
+    </section>
+    <article>
+      <label>01 / REVIEW PROCESS</label>
+      <div class="flow">
+        <b>Open YAML<small>Paste or select a file</small></b>
+        <b>Scan<small>Parse YAML and check six rules</small></b>
+        <b>Trace<small>Match a rule ID to its line</small></b>
+        <b>Export<small>Compare and test the changes</small></b>
+      </div>
+    </article>
+    <div class="guideGrid">
+      <article>
+        <label>02 / CURRENT SCAN</label>
+        <h2 id="summary" aria-live="polite"></h2>
+        <div id="bars"></div>
+        <p>Each bar shows the share of findings at that priority. Severity reflects review priority, not a confirmed vulnerability.</p>
+        <button id="backReview">Return to review →</button>
+      </article>
+      <article>
+        <label>03 / WHERE YOUR DATA GOES</label>
+        <div class="routes">
+          <b>Hosted site</b><span>Browser → In-memory scan</span>
+          <b>Local app</b><span>Browser → Local Node server</span>
+          <b>CLI / CI</b><span>YAML file → Node process → Exit code</span>
+        </div>
+        <p>All three use the same rules. The hosted scanner keeps YAML in your browser. Source text and exports can still contain credentials. Use synthetic examples for demos.</p>
+      </article>
+    </div>
+    <article>
+      <label>04 / DECISION TREE</label>
+      <h2>What should I do with a finding?</h2>
+      <div class="guideGrid decisions">
+        <div><b>Suggested edit → Preview → Apply → Rescan</b>
+          <p>FG01 · High — Replace write-all with read access.<br>
+          FG02 · Low — Cancel older runs on the same PR.<br>
+          FG03 · Medium — Set an explicit job timeout.</p>
+          <small>Check publishing needs, interruptibility and expected build times first. Undo restores the previous snapshot.</small>
+        </div>
+        <div><b>Manual review → Verify → Edit → Rescan</b>
+          <p>FG04 · Medium — Verify and pin external references.<br>
+          FG05 · High — Rotate exposed secrets and remove literals.<br>
+          FG06 · High — Restrict write permissions to the jobs that need them.</p>
+          <small>Missing settings point to their parent job or trigger. A clean scan only covers these six rules.</small>
+        </div>
+      </div>
+    </article>
   </main>
   <template
     ><article class="card">
