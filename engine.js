@@ -1,6 +1,6 @@
 const { parseDocument, isMap, isSeq, LineCounter } = require("yaml");
 function scan(source) {
-  if (typeof source !== "string" || Buffer.byteLength(source) > 100000)
+  if (typeof source !== "string" || new TextEncoder().encode(source).length > 100000)
     throw Error("Provide a YAML file up to 100 KB.");
   const lines = new LineCounter();
   const doc = parseDocument(source, { lineCounter: lines });

@@ -1,5 +1,9 @@
 # FlowGuard
 
+[Try FlowGuard in your browser](https://vinodkumar1306.github.io/FlowGuard/) · No sign-in required. The hosted version scans workflows in your browser without uploading them.
+
+Run `npm ci` and `npm run build` to generate the static site in `dist/`. GitHub Actions tests and publishes this directory to GitHub Pages on pushes to main.
+
 Review GitHub Actions workflows before you merge. Find broad token access, overlapping PR checks and jobs without an explicit time limit. Preview a change, apply it locally and check the result in CI.
 
 [Watch the 52-second walkthrough](walkthrough.mp4) · [Try the sample](example.yml) · [MIT licence](LICENSE)

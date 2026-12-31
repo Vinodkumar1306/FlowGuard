@@ -10,7 +10,7 @@ function load(value, name) {
   update();
 }
 async function example() {
-  load(await (await fetch("/example.yml")).text(), "checkout-ci.yml");
+  load(await (await fetch("./example.yml")).text(), "checkout-ci.yml");
 }
 $("reset").onclick = example;
 $("undo").onclick = () => {
@@ -38,6 +38,16 @@ src.oninput = () => {
   historyStack.length = 0;
   update();
 };
+async function review(source) {
+  if (typeof FLOWGUARD_STATIC !== "undefined") return require("./engine").scan(source);
+  const res = await fetch("/scan", {
+    method: "POST",
+    headers: { "Content-Type": "application/yaml" },
+    body: source,
+  });
+  if (!res.ok) throw Error(await res.text());
+  return res.json();
+}
 function update(manual = false) {
   const id = ++version,
     lines = src.value.split("\n");
@@ -54,15 +64,8 @@ function update(manual = false) {
   clearTimeout(timer);
   timer = setTimeout(async () => {
     try {
-      const res = await fetch("/scan", {
-        method: "POST",
-        headers: { "Content-Type": "application/yaml" },
-        body: src.value,
-      });
-      const data = await res.text();
+      const issues = await review(src.value);
       if (id !== version) return;
-      if (!res.ok) throw Error(data);
-      const issues = JSON.parse(data);
       $("save").disabled = false;
       $("total").textContent = issues.length;
       $("status").textContent = "Scan complete";
