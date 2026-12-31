@@ -1,4 +1,24 @@
-const { isMap, isScalar, visit } = require("yaml");
+const { isMap, isScalar, isSeq, visit } = require("yaml");
+
+function targetEvent(on) {
+  const target = node => node?.value === "pull_request_target";
+  if (isMap(on)) return on.items.find(pair => target(pair.key))?.key;
+  if (isSeq(on)) return on.items.find(target);
+  return target(on) ? on : undefined;
+}
+
+function headCheckout(step) {
+  if (!/^actions\/checkout@/i.test(step.get("uses") || "")) return;
+  const inputs = step.get("with", true);
+  if (!isMap(inputs)) return;
+  const ref = inputs.get("ref", true);
+  if (typeof ref?.value !== "string") return;
+  const head = /\bgithub\.(?:head_ref|event\.pull_request\.head\.(?:sha|ref))\b/i;
+  for (const [, expression] of ref.value.matchAll(/\$\{\{([\s\S]*?)\}\}/g)) {
+    if (head.test(expression.replace(/'(?:''|[^'])*'/g, ""))) return ref;
+  }
+  if (/^refs\/pull\/[^/]+\/head$/i.test(ref.value.trim())) return ref;
+}
 
 // Never include a matched value in a diagnostic.
 function securityChecks(doc, report) {
@@ -36,11 +56,17 @@ function securityChecks(doc, report) {
         "Check each write grant. Prefer read-only defaults and restrict necessary writes to the job that needs them.");
   }
   permissions(doc, "Workflow", true);
+  const trigger = targetEvent(doc.get("on", true));
   for (const {key, value: job} of doc.get("jobs", true).items) {
     permissions(job, key.value, false);
     reference(job, key.value);
-    for (const step of job.get("steps", true)?.items || [])
-      if (isMap(step)) reference(step, key.value);
+    for (const step of job.get("steps", true)?.items || []) {
+      if (!isMap(step)) continue;
+      reference(step, key.value);
+      const ref = trigger && headCheckout(step);
+      if (ref) report("FG07", "High", ref, key.value, "PR head checkout under pull_request_target",
+        "Review both lines before running PR code. Keep privileged jobs on trusted base code. Run untrusted tests separately with minimal permissions and no secrets.", trigger);
+    }
   }
 }
 module.exports = { securityChecks };

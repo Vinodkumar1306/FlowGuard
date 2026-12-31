@@ -24,7 +24,7 @@ The [walkthrough](walkthrough.mp4) was recorded on the public GitHub Pages site.
 ```mermaid
 flowchart LR
   A[Workflow YAML] --> B[Parse document and map source lines]
-  B --> C[Run six policy checks]
+  B --> C[Run seven policy checks]
   C --> D[Trace findings to YAML]
   D --> E[Preview suggested edit]
   D --> F[Verify and edit manually]
@@ -66,8 +66,17 @@ Severity sets review priority. These labels are fixed policy choices, independen
 | FG04 | Medium | Remote action or reusable workflow lacks a full 40-character commit SHA, or a Docker image lacks a SHA-256 digest. | Verify the upstream release before pinning. Local references are skipped. |
 | FG05 | High | Credential-like fields contain literals, or selected GitHub token patterns or private key headers appear in scalar fields. | Rotate real credentials, remove literals and use secret references. Check history and logs separately. |
 | FG06 | High | Workflow-level write grants, job-level contents write or multiple job-level writes. | Limit writes to the specific jobs and scopes that require them. |
+| FG07 | High | A pull_request_target workflow explicitly checks out a PR head using actions/checkout. | Trace both lines and separate untrusted tests from privileged jobs. |
 
-FG04–06 require manual review. Findings omit matched credential values. The editor, exported files and undo snapshots still contain the original YAML. This is not a repository history scan or a guarantee that credentials are absent.
+FG04–07 require manual review. Findings omit matched credential values. The editor, exported files and undo snapshots still contain the original YAML. This is not a repository history scan or a guarantee that credentials are absent.
+
+### FG07 · Reading a two-line trace
+
+Each matching checkout produces one **High** finding. **Checkout line** selects the explicit `with.ref` value and **Trigger line** selects the `pull_request_target` event. Both markers light up together. Click a shared trigger marker repeatedly to cycle through matching checkouts. The CLI reports the checkout location followed by the trigger line.
+
+The rule recognizes scalar, list and mapping events, direct GitHub PR head SHA or branch expressions, and explicit pull request head refs in `actions/checkout`. Pinning the action version does not determine which code it checks out. The rule does not evaluate conditions, indirect variables, custom checkout commands, repository event policies or actual token access. It flags a combination for review, not proof that code ran.
+
+Keep privileged automation on trusted base code. Isolate tests of untrusted changes from secrets and write access. See [GitHub’s guidance on pull_request_target](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target) and [issue #3](https://github.com/Vinodkumar1306/FlowGuard/issues/3). The recorded walkthrough predates FG07.
 
 ## Run the same checks in CI
 
