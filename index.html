@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>FlowGuard · Workflow review</title
+  ><link rel="stylesheet" href="/style.css" />
+  <header>
+    <nav>
+      <svg
+        width="34"
+        height="38"
+        viewBox="0 0 34 38"
+        fill="none"
+        stroke="#66ebbf"
+        stroke-width="3"
+      >
+        <path d="M17 3 31 8V18Q31 28 17 35Q3 28 3 18V8Z" />
+        <path d="m10 18 5 5 9-11" /></svg
+      >FlowGuard <small> / &nbsp; Actions reviewer</small
+      ><span class="pill">● &nbsp; Local session</span>
+    </nav>
+  </header>
+  <main>
+    <section>
+      <div>
+        <label>GITHUB ACTIONS</label>
+        <h1>Workflow review</h1>
+      </div>
+      <button id="open">↑ &nbsp; Open YAML</button
+      ><input type="file" hidden id="file" accept=".yaml,.yml" /><button
+        id="save"
+        class="primary"
+      >
+        ↓ &nbsp; Export YAML
+      </button>
+    </section>
+    <div class="grid">
+      <article>
+        <div class="bar">
+          <b id="name">checkout-ci.yml</b><button id="reset">Example</button
+          ><button id="undo">↶ Undo</button>
+        </div>
+        <div class="editor">
+          <pre id="nums"></pre>
+          <textarea
+            aria-label="Workflow YAML"
+            id="src"
+            spellcheck="false"
+            wrap="off"
+          ></textarea>
+        </div>
+        <footer>
+          YAML &nbsp; · &nbsp; <span id="count"></span> &nbsp; · &nbsp;
+          Auto-scan on edit
+        </footer>
+      </article>
+      <aside>
+        <div class="bar">
+          Findings <strong id="total"></strong
+          ><small id="status" role="status"></small>
+        </div>
+        <div id="results"></div>
+      </aside>
+    </div>
+    <p>
+      Processed on this computer. Workflows are never executed. &nbsp; · &nbsp;
+      Review scope, cancellation and timing before merging.
+    </p>
+  </main>
+  <template
+    ><article class="card">
+      <label></label><button class="line"></button>
+      <h2></h2>
+      <p></p>
+      <pre hidden></pre>
+      <button class="review">Review fix →</button
+      ><button class="primary apply" hidden>Apply fix</button>
+    </article></template
+  >
+  <script src="/app.js"></script>
+</html>
