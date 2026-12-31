@@ -185,9 +185,9 @@ strong {
   padding: 17px 20px;
   margin-bottom: 12px;
 }
-[data-rule="FG01"] { --accent: #ff8f99; }
+[data-rule="FG01"], [data-rule="FG05"], [data-rule="FG06"] { --accent: #ff8f99; }
 [data-rule="FG02"] { --accent: #a7caff; }
-[data-rule="FG03"] { --accent: #ffbf73; }
+[data-rule="FG03"], [data-rule="FG04"] { --accent: #ffbf73; }
 .severity {
   display: inline-block;
   margin-right: 10px;

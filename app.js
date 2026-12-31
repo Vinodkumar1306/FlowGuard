@@ -121,6 +121,12 @@ function update(manual = false) {
           src.scrollTop = (issue.line - 4) * 25;
           src.scrollIntoView({ block: "nearest" });
         };
+        if (!issue.fixed) {
+          q(".review").textContent = "Manual review · Show line";
+          q(".review").onclick = q(".line").onclick;
+          $("results").append(card);
+          continue;
+        }
         q("pre").textContent = issue.preview;
         q(".review").onclick = () => {
           const hide = !q("pre").hidden;

@@ -64,3 +64,18 @@ test("explicit limits and concurrency are left alone", () => {
     [],
   );
 });
+test("remote actions, Docker tags and reusable workflows need immutable refs", () => {
+  const results = scan("on: push\njobs:\n  shared:\n    uses: org/repo/.github/workflows/test.yml@main\n  check:\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n    steps:\n      - uses: ./local\n      - uses: docker://example:latest\n      - uses: actions/checkout@v4");
+  assert.deepEqual(results.map(r => [r.id, r.line]), [["FG04",4],["FG04",10],["FG04",11]]);
+});
+test("literal credentials are flagged without echoing values", () => {
+  const input = "on: push\nenv:\n  API_KEY: synthetic-demo-value\n  PASSWORD: ${{ secrets.PASSWORD }}\njobs:\n  test:\n    uses: ./.github/workflows/test.yml";
+  const results = scan(input);
+  assert.deepEqual(results.map(r => r.id), ["FG05"]);
+  assert.ok(!JSON.stringify(results).includes("synthetic-demo-value"));
+});
+test("review workflow writes and job contents writes", () => {
+  const input = "on: push\npermissions: {issues: write}\njobs:\n  test:\n    permissions: {contents: write}\n    uses: ./.github/workflows/test.yml";
+  assert.deepEqual(scan(input).map(r => r.id), ["FG06","FG06"]);
+  assert.deepEqual(scan(input.replaceAll("write","read")), []);
+});

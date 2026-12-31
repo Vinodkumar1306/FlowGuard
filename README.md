@@ -38,6 +38,12 @@ Severity indicates review priority in FlowGuard. **High** flags broad write acce
 
 These are project policies. A passing review does not certify a workflow or validate every GitHub Actions field. See [GitHub's workflow syntax reference](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax) for execution semantics.
 
+| FG04 | Medium · Remote action or reusable workflow without a full commit SHA, or Docker image without a SHA-256 digest | Verify and pin upstream | Local references are skipped. |
+| FG05 | High · Literal credential-like fields, selected GitHub token patterns or private key headers | Rotate real credentials and use secret references | Heuristic only. Use synthetic examples. |
+| FG06 | High · Workflow-level write grants, job contents write or multiple job writes | Narrow grants per job | Legitimate publishing jobs may require write access. |
+
+FG04–06 require manual review. Findings omit matched credential values. The editor, exported files and undo snapshots still contain the original YAML. This is not a repository history scan or a guarantee that credentials are absent.
+
 ## Run the same checks in CI
 
 ```sh
