@@ -6,7 +6,8 @@ function scan(source) {
   const lines = new LineCounter();
   const doc = parseDocument(source, { lineCounter: lines });
   if (doc.errors.length || doc.warnings.length)
-    throw Error([...doc.errors, ...doc.warnings][0].message);
+    throw Error("Invalid or unsupported YAML near line " +
+      ([...doc.errors, ...doc.warnings][0].linePos?.[0]?.line || 1));
   const jobs = doc.get("jobs", true);
   if (!isMap(jobs) || !jobs.items.length || !doc.has("on"))
     throw Error("Expected a GitHub workflow with on and jobs.");
@@ -75,6 +76,9 @@ function scan(source) {
         name,
       );
   }
+  require("./security").securityChecks(doc, (id, severity, node, scope, title, why) => {
+    issues.push({ id, severity, line: lines.linePos(node.range[0]).line, scope, title, why });
+  });
   return issues;
 }
 module.exports = { scan };
