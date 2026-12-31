@@ -33,7 +33,12 @@ $("save").onclick = () => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
-src.onscroll = () => ($("nums").scrollTop = src.scrollTop);
+function syncLines() {
+  $("nums").style.height = src.clientHeight + "px";
+  $("nums").scrollTop = src.scrollTop;
+}
+src.onscroll = syncLines;
+new ResizeObserver(syncLines).observe(src);
 src.oninput = () => {
   historyStack.length = 0;
   update();
@@ -51,7 +56,8 @@ async function review(source) {
 function update(manual = false) {
   const id = ++version,
     lines = src.value.split("\n");
-  $("nums").textContent = lines.map((_, i) => i + 1).join("\n");
+  const numbers = lines.map((_, i) => i + 1);
+  $("nums").textContent = numbers.join("\n");
   src.onscroll();
   $("count").textContent = lines.length + " lines";
   $("undo").disabled = !historyStack.length;
@@ -72,32 +78,72 @@ function update(manual = false) {
       if (!issues.length)
         $("results").innerHTML =
           '<article class="card"><label>✓ CHECKS PASSED</label><h2>No findings</h2><p>Review the resulting YAML and run your tests before merging.</p></article>';
+      const marks = new Map();
+      let active;
       for (const issue of issues) {
         const card = document
           .querySelector("template")
           .content.firstElementChild.cloneNode(true);
         const q = (s) => card.querySelector(s);
+        const mark = document.createElement("button");
+        mark.className = "marker";
+        mark.textContent = issue.id;
+        mark.title = issue.title + " · Line " + issue.line;
+        mark.setAttribute("aria-label", mark.title);
+        card.dataset.rule = mark.dataset.rule = issue.id;
+        if (!marks.has(issue.line)) marks.set(issue.line, []);
+        marks.get(issue.line).push(mark);
+        function trace() {
+          active?.forEach(el => el.classList.remove("traced"));
+          active = [card, mark, mark.parentElement];
+          active.forEach(el => el.classList.add("traced"));
+        }
+        mark.onclick = () => {
+          trace();
+          card.scrollIntoView({ block: "nearest" });
+          q(".line").focus({ preventScroll: true });
+        };
         q("label").textContent = issue.id + " · " + issue.scope;
         q("h2").textContent = issue.title;
         q("p").textContent = issue.why;
         q(".line").textContent = "Line " + issue.line + " ↗";
         q(".line").onclick = () => {
+          trace();
           const start = lines
             .slice(0, issue.line - 1)
             .reduce((n, l) => n + l.length + 1, 0);
           src.focus();
           src.setSelectionRange(start, start + lines[issue.line - 1].length);
           src.scrollTop = (issue.line - 4) * 25;
+          src.scrollIntoView({ block: "nearest" });
         };
         q("pre").textContent = issue.preview;
         q(".review").onclick = () => {
           const hide = !q("pre").hidden;
+          if (!hide) {
+            trace();
+            src.scrollTop = (issue.line - 4) * 25;
+          }
           q("pre").hidden = q(".apply").hidden = hide;
           q(".review").textContent = hide ? "Review fix →" : "Close";
         };
         q(".apply").onclick = () => load(issue.fixed, $("name").textContent);
         $("results").append(card);
       }
+      const gutter = $("nums");
+      gutter.replaceChildren();
+      let previous = 0;
+      for (const line of [...marks.keys()].sort((a,b) => a-b)) {
+        if (line > previous + 1)
+          gutter.append(numbers.slice(previous, line - 1).join("\n") + "\n");
+        const row = document.createElement("span");
+        row.className = "marked-row";
+        row.append(...marks.get(line), String(line));
+        gutter.append(row, "\n");
+        previous = line;
+      }
+      gutter.append(numbers.slice(previous).join("\n"));
+      syncLines();
     } catch (e) {
       if (id === version) {
         $("total").textContent = "–";

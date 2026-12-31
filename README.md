@@ -22,7 +22,7 @@ npm start
 Open [127.0.0.1:4173](http://127.0.0.1:4173). Set PORT before starting to change the port. After installation the app works offline. No account, API key or repository connection is required.
 
 1. Start with the loaded example or use **Open YAML** to review one workflow. Opening or editing YAML scans it automatically. Click **Scan YAML** to rerun the checks immediately.
-2. Select **Line** on a finding to highlight the source. **Review fix** displays the proposed setting.
+2. Click a colored rule ID beside a YAML line to highlight its finding. Select **Line** on the finding to jump back to the source. Missing settings point to the related job or trigger. **Review fix** displays the proposed setting.
 3. Choose **Apply fix** to update the working copy and rescan. **Undo** restores the previous snapshot. Typing clears snapshot history, so use the editor's native undo for manual edits.
 4. **Export YAML** downloads a separate file. Compare it with your original, adjust settings and test it before replacing the workflow. Refreshing discards the session.
 

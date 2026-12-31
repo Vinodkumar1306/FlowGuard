@@ -132,6 +132,7 @@ footer {
   font-size: 13px;
 }
 .editor {
+  position: relative;
   display: flex;
   background: #0e151f;
   padding: 18px 0;
@@ -147,6 +148,9 @@ textarea,
   border: 0;
 }
 textarea {
+  position: relative;
+  margin-left: 90px;
+  border-left: 1px solid #223145;
   width: 100%;
   min-width: 0;
   background: transparent;
@@ -156,6 +160,9 @@ textarea {
   tab-size: 2;
 }
 #nums {
+  position: absolute;
+  width: 100%;
+  padding: 0 calc(100% - 80px) 0 0;
   color: #788ba4;
   text-align: right;
   overflow: hidden;
@@ -178,12 +185,38 @@ strong {
   padding: 17px 20px;
   margin-bottom: 12px;
 }
-.card label {
-  color: #ffbf73;
+[data-rule="FG01"] { --accent: #ff8f99; }
+[data-rule="FG02"] { --accent: #ffbf73; }
+[data-rule="FG03"] { --accent: #b9a7ff; }
+.card[data-rule] label { color: var(--accent); }
+.card.traced { border-color: var(--accent); }
+.marked-row {
+  position: relative;
+  display: inline-block;
+  width: 100%;
+  color: #fff;
+  vertical-align: top;
 }
-.card:first-child label {
-  color: #ff8f99;
+.marked-row::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100vw;
+  background: #ffffff09;
 }
+.marked-row.traced::before { background: #66ebbf20; }
+.marker {
+  position: absolute;
+  left: 5px;
+  top: 2px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 4px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 15%, #101620);
+  font: bold 12px/21px Consolas, monospace;
+}
+.marker.traced, .marker:hover { background: var(--accent); color: #101620; }
 .card .line {
   float: right;
   color: #b3c5e0;
@@ -236,6 +269,7 @@ label,
   section {
     flex-wrap: wrap;
   }
+  textarea { padding: 0 8px; }
   nav small {
     display: none;
   }
@@ -246,6 +280,10 @@ label,
   #nums {
     height: 320px;
     font-size: 13px;
-    padding: 0 8px;
+
   }
 }
+
+
+.marked-row:has(.marker + .marker) .marker { font-size: 10px; line-height: 11px; top: 1px; }
+.marked-row .marker + .marker { transform: translateY(12px); }
