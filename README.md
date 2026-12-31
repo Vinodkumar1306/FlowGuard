@@ -1,16 +1,42 @@
 # FlowGuard
 
-[Try FlowGuard in your browser](https://vinodkumar1306.github.io/FlowGuard/) · No sign-in required. The hosted version scans workflows in your browser without uploading them.
+Review GitHub Actions workflows before merging a pull request. FlowGuard helps maintainers trace broad permissions, suspicious credentials, unpinned dependencies and wasted runner time to specific lines in YAML. It never executes workflow steps.
 
-Run `npm ci` and `npm run build` to generate the static site in `dist/`. GitHub Actions tests and publishes this directory to GitHub Pages on pushes to main.
+**[Open the live app](https://vinodkumar1306.github.io/FlowGuard/)** · [Download the 1:34 captioned walkthrough](https://raw.githubusercontent.com/Vinodkumar1306/FlowGuard/main/walkthrough.mp4) · [MIT licence](LICENSE)
 
-Review GitHub Actions workflows before you merge. Find broad token access, overlapping PR checks and jobs without an explicit time limit. Preview a change, apply it locally and check the result in CI.
+![Review screen showing three findings with matching rule IDs in the editor](preview.png)
 
-[Watch the 52-second walkthrough](walkthrough.mp4) · [Try the sample](example.yml) · [MIT licence](LICENSE)
+## Follow the live demo
 
-![FlowGuard reviewing the sample workflow](preview.png)
+The [walkthrough](walkthrough.mp4) was recorded on the public GitHub Pages site. The hosted app runs in the browser without an account, repository connection or YAML upload.
 
-Open **Info** for a review flowchart, live severity breakdown, data paths and fix decisions. **Try security example** loads a synthetic workflow covering FG04–FG06. Use **Undo** to return to the previous workflow before typing edits.
+| Time | Try it yourself | Expected result |
+| --- | --- | --- |
+| 0:00 | Click **Scan YAML** on the [built-in example](example.yml). | One High, one Medium and one Low finding. |
+| 0:10 | Select the FG01 marker, then **Review fix**. | The write-all setting and its proposed replacement are linked visually. |
+| 0:20 | Apply each proposed change in order. | The count falls from 3 to 2 to 1 to 0 after rescanning. |
+| 0:40 | Use **Undo**, reapply the timeout and **Export YAML**. | Undo restores the finding. Export saves a separate reviewed file. |
+| 0:50 | Open **Info** and choose **Try security example**. | A synthetic workflow triggers FG04, FG05 and FG06. |
+| 1:00 | Select each finding’s line, then reopen **Info**. | The severity chart shows two High findings and one Medium. |
+
+## How FlowGuard works
+
+```mermaid
+flowchart LR
+  A[Workflow YAML] --> B[Parse document and map source lines]
+  B --> C[Run six policy checks]
+  C --> D[Trace findings to YAML]
+  D --> E[Preview suggested edit]
+  D --> F[Verify and edit manually]
+  E --> G[Rescan]
+  F --> G
+  G --> H[Export and test]
+  C --> I[CLI report and exit code]
+```
+
+The **Info** tab shows the review process, a live chart of the current findings, data paths for each version and a decision tree for suggested edits versus manual review. Switching tabs preserves the editor. Loading the security example replaces the working copy, so export important edits first or use **Undo** before typing.
+
+![Info tab with scan summary, data paths and remediation choices](guide.png)
 
 ## Run locally
 
@@ -30,19 +56,16 @@ Open [127.0.0.1:4173](http://127.0.0.1:4173). Set PORT before starting to change
 
 ## What the checks mean
 
-Severity indicates review priority in FlowGuard. **High** flags broad write access (FG01), **Medium** flags missing job limits (FG03), and **Low** flags potentially redundant runs (FG02). These are fixed policy labels, independent of CVSS scores or actual repository permissions.
+Severity sets review priority. These labels are fixed policy choices, independent of actual repository settings or CVSS scores. The marker and finding share a rule ID and color. Multiple findings can have the same ID.
 
-| ID | Trigger | Suggested change | Review first |
+| Rule | Priority | What triggers it | How to respond |
 | --- | --- | --- | --- |
-| FG01 | Explicit `permissions: write-all` at workflow or job level | Allow `contents: read` | Publishing, PR comments and other writes may need scoped permissions. |
-| FG02 | Only `pull_request` triggers the workflow and workflow concurrency is absent | Group by workflow and ref and cancel older runs | Check for job-level concurrency, shared workflow names and steps that must finish. |
-| FG03 | A runner job omits `timeout-minutes` | Set a 30-minute limit | Choose a limit above expected runtime. Reusable workflow calls are skipped. |
-
-These are project policies. A passing review does not certify a workflow or validate every GitHub Actions field. See [GitHub's workflow syntax reference](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax) for execution semantics.
-
-| FG04 | Medium · Remote action or reusable workflow without a full commit SHA, or Docker image without a SHA-256 digest | Verify and pin upstream | Local references are skipped. |
-| FG05 | High · Literal credential-like fields, selected GitHub token patterns or private key headers | Rotate real credentials and use secret references | Heuristic only. Use synthetic examples. |
-| FG06 | High · Workflow-level write grants, job contents write or multiple job writes | Narrow grants per job | Legitimate publishing jobs may require write access. |
+| FG01 | High | Workflow or job explicitly requests `write-all`. | Preview `contents: read`. Verify publishing and comment permissions first. |
+| FG02 | Low | A PR-only workflow has no workflow concurrency setting. | Preview cancellation grouped by workflow and ref. Only interrupt work that is safe to stop. |
+| FG03 | Medium | A runner job omits `timeout-minutes`. | Preview a 30-minute limit and adjust for normal build time. Reusable workflow calls are skipped. |
+| FG04 | Medium | Remote action or reusable workflow lacks a full 40-character commit SHA, or a Docker image lacks a SHA-256 digest. | Verify the upstream release before pinning. Local references are skipped. |
+| FG05 | High | Credential-like fields contain literals, or selected GitHub token patterns or private key headers appear in scalar fields. | Rotate real credentials, remove literals and use secret references. Check history and logs separately. |
+| FG06 | High | Workflow-level write grants, job-level contents write or multiple job-level writes. | Limit writes to the specific jobs and scopes that require them. |
 
 FG04–06 require manual review. Findings omit matched credential values. The editor, exported files and undo snapshots still contain the original YAML. This is not a repository history scan or a guarantee that credentials are absent.
 
@@ -56,7 +79,13 @@ node cli.js .github/workflows/check.yml
 
 The example intentionally exits with 1 and reports FG01, FG02 and FG03. The included [CI workflow](.github/workflows/check.yml) runs the tests and checks itself. Pass multiple file paths to review several workflows. Exit 0 means no findings, 1 means findings and 2 means usage, file or parsing errors. The CLI never edits files.
 
+## Build and deployment
+
+Run `npm ci` followed by `npm run build` to generate the browser bundle in `dist/`. The [Pages workflow](.github/workflows/pages.yml) tests, builds and deploys pushes to main. The [security checks](https://github.com/Vinodkumar1306/FlowGuard/pull/1) and [interactive guide](https://github.com/Vinodkumar1306/FlowGuard/pull/2) were introduced in separate pull requests.
+
 ## Architecture and limits
+
+- `security.js` checks external references, credential patterns and write grants. The browser bundle, local app and CLI share the same scanner.
 
 - `engine.js` parses YAML into a document tree, locates findings by source offset and clones the document for each proposed edit. Serialization can normalize formatting. Review the entire exported diff.
 - `server.js` binds to IPv4 loopback, serves a fixed asset list and accepts same-origin YAML requests. `app.js` keeps edits in memory and discards stale scan responses. No workflow commands are executed.
