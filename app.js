@@ -20,6 +20,7 @@ $("undo").onclick = () => {
   update();
 };
 $("open").onclick = () => $("file").click();
+$("scan").onclick = () => update(true);
 $("file").onchange = async (e) => {
   const file = e.target.files[0];
   if (file) load(await file.text(), file.name);
@@ -37,7 +38,7 @@ src.oninput = () => {
   historyStack.length = 0;
   update();
 };
-function update() {
+function update(manual = false) {
   const id = ++version,
     lines = src.value.split("\n");
   $("nums").textContent = lines.map((_, i) => i + 1).join("\n");
@@ -48,6 +49,8 @@ function update() {
   $("results").replaceChildren();
   $("total").textContent = "…";
   $("status").textContent = "Checking…";
+  $("scan").disabled = true;
+  $("scan").textContent = "Scanning…";
   clearTimeout(timer);
   timer = setTimeout(async () => {
     try {
@@ -98,7 +101,13 @@ function update() {
         $("status").textContent = "Scan unavailable";
         $("results").textContent = e.message;
       }
+    } finally {
+      if (id === version) {
+        $("scan").disabled = false;
+        $("scan").textContent = "Scan YAML";
+        if (manual) $("status").scrollIntoView({ block: "nearest" });
+      }
     }
-  }, 170);
+  }, manual ? 0 : 170);
 }
 example();
