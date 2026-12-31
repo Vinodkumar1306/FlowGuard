@@ -10,6 +10,8 @@ Review GitHub Actions workflows before you merge. Find broad token access, overl
 
 ![FlowGuard reviewing the sample workflow](preview.png)
 
+Open **Info** for a review flowchart, live severity breakdown, data paths and fix decisions. **Try security example** loads a synthetic workflow covering FG04–FG06. Use **Undo** to return to the previous workflow before typing edits.
+
 ## Run locally
 
 Use Node.js 22 or newer and npm. From the project directory run

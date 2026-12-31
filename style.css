@@ -296,3 +296,34 @@ label,
 
 .marked-row:has(.marker + .marker) .marker { font-size: 10px; line-height: 11px; top: 1px; }
 .marked-row .marker + .marker { transform: translateY(12px); }
+.views { display: flex; gap: 4px; margin-left: 12px; }
+.views button { background: none; border-color: transparent; color: #acbbd0; padding: 8px 12px; }
+.views [aria-pressed=true] { color: #66ebbf; background: #16332f; }
+#guide { padding-bottom: 36px; }
+#guide section p { max-width: 670px; }
+#guide article { padding: 22px; margin-bottom: 16px; }
+#guide p { line-height: 1.7; }
+.flow, .guideGrid { display: grid; gap: 18px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.flow { grid-template-columns: repeat(4,1fr); gap: 36px; margin-top: 18px; }
+.flow b, .decisions div { position: relative; padding: 16px; background: #0c141e; border-radius: 9px; }
+.flow small { display: block; margin-top: 6px; }
+.flow b:not(:last-child)::after { content: "→"; position: absolute; right: -28px; top: 35%; color: #66ebbf; font-size: 20px; }
+.routes { display:grid; grid-template-columns: auto 1fr; gap: 14px; margin: 20px 0; }
+.routes span { color: #b2ccf4; }
+.decisions { margin-top: 16px; }
+.decisions b { color: #a7caff; }
+#bars > div { display:grid; align-items:center; grid-template-columns: 70px 1fr 26px; gap: 12px; margin: 12px 0; }
+#bars progress { width: 100%; accent-color: #ff8f99; }
+#bars div:nth-child(2) progress { accent-color: #ffbf73; }
+#bars div:nth-child(3) progress { accent-color: #a7caff; }
+@media(max-width:850px) {
+  .flow, .guideGrid { grid-template-columns: 1fr; }
+  .guideGrid { gap: 0; }
+  .decisions { gap: 14px; }
+  .flow b:not(:last-child)::after { content: "↓"; top: calc(100% + 4px); right: 50%; }
+}
+@media(max-width:550px) {
+  .pill { display:none; }
+  .views { margin-left:auto; }
+  .views button { padding: 7px; }
+}
