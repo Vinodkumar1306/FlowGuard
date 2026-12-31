@@ -1,4 +1,5 @@
 const { parseDocument, isMap, isSeq, LineCounter } = require("yaml");
+const severityByRule = { FG01: "High", FG02: "Low", FG03: "Medium" };
 function scan(source) {
   if (typeof source !== "string" || new TextEncoder().encode(source).length > 100000)
     throw Error("Provide a YAML file up to 100 KB.");
@@ -16,7 +17,7 @@ function scan(source) {
     next.setIn(path, value);
     const fixed = String(next);
     const preview = require("yaml").stringify({ [path.at(-1)]: value });
-    issues.push({ id, title, why, line, scope, fixed, preview });
+    issues.push({ id, severity: severityByRule[id], title, why, line, scope, fixed, preview });
   }
   function permissions(map, path, scope) {
     if (map.get("permissions") === "write-all")

@@ -186,8 +186,17 @@ strong {
   margin-bottom: 12px;
 }
 [data-rule="FG01"] { --accent: #ff8f99; }
-[data-rule="FG02"] { --accent: #ffbf73; }
-[data-rule="FG03"] { --accent: #b9a7ff; }
+[data-rule="FG02"] { --accent: #a7caff; }
+[data-rule="FG03"] { --accent: #ffbf73; }
+.severity {
+  display: inline-block;
+  margin-right: 10px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  font: 600 12px "Segoe UI", sans-serif;
+}
 .card[data-rule] label { color: var(--accent); }
 .card.traced { border-color: var(--accent); }
 .marked-row {

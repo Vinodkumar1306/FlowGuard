@@ -1,4 +1,10 @@
 const test = require("node:test");
+test("each rule reports its review priority", () => {
+  assert.deepEqual(
+    scan(example).map(({ id, severity }) => [id, severity]),
+    [["FG01", "High"], ["FG02", "Low"], ["FG03", "Medium"]],
+  );
+});
 const assert = require("node:assert/strict");
 const { scan } = require("./engine");
 const example = require("fs").readFileSync("example.yml", "utf8");

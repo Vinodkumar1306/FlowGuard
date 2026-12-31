@@ -88,7 +88,7 @@ function update(manual = false) {
         const mark = document.createElement("button");
         mark.className = "marker";
         mark.textContent = issue.id;
-        mark.title = issue.title + " · Line " + issue.line;
+        mark.title = issue.severity + " · " + issue.title + " · Line " + issue.line;
         mark.setAttribute("aria-label", mark.title);
         card.dataset.rule = mark.dataset.rule = issue.id;
         if (!marks.has(issue.line)) marks.set(issue.line, []);
@@ -104,6 +104,10 @@ function update(manual = false) {
           q(".line").focus({ preventScroll: true });
         };
         q("label").textContent = issue.id + " · " + issue.scope;
+        const badge = document.createElement("span");
+        badge.className = "severity";
+        badge.textContent = issue.severity;
+        q("label").before(badge);
         q("h2").textContent = issue.title;
         q("p").textContent = issue.why;
         q(".line").textContent = "Line " + issue.line + " ↗";

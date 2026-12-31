@@ -28,6 +28,8 @@ Open [127.0.0.1:4173](http://127.0.0.1:4173). Set PORT before starting to change
 
 ## What the checks mean
 
+Severity indicates review priority in FlowGuard. **High** flags broad write access (FG01), **Medium** flags missing job limits (FG03), and **Low** flags potentially redundant runs (FG02). These are fixed policy labels, independent of CVSS scores or actual repository permissions.
+
 | ID | Trigger | Suggested change | Review first |
 | --- | --- | --- | --- |
 | FG01 | Explicit `permissions: write-all` at workflow or job level | Allow `contents: read` | Publishing, PR comments and other writes may need scoped permissions. |
